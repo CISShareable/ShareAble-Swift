@@ -255,9 +255,13 @@ struct UserRow: View {
 // and AppUser can't auto-synthesize it because of the @DocumentID property
 // wrapper — this manual conformance, based on id, is what makes the
 // selectedUser-driven navigation above possible.
+// Hash by id, compare content (see the note on DonationItem's conformance).
 extension AppUser: Hashable {
     static func == (lhs: AppUser, rhs: AppUser) -> Bool {
         lhs.id == rhs.id
+            && lhs.username == rhs.username
+            && lhs.yearLevel == rhs.yearLevel
+            && lhs.profileImageUrl == rhs.profileImageUrl
     }
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)

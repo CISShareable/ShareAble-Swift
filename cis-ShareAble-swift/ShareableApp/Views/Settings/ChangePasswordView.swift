@@ -21,6 +21,8 @@ struct ChangePasswordView: View {
                 TextField("Email", text: $email)
                     .textInputAutocapitalization(.never)
                     .keyboardType(.emailAddress)
+                    .autocorrectionDisabled()
+                    .textContentType(.username)
             } footer: {
                 Text("We'll send a password reset link to this email.")
             }

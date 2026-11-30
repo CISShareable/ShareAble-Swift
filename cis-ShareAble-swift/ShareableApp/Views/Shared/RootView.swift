@@ -49,7 +49,7 @@ struct MainTabView: View {
         // If the profile document failed to load (bad Firestore data, a
         // permissions issue, etc), surface it here instead of leaving people
         // stuck with "you must be logged in" everywhere with no explanation.
-        .overlay(alignment: .top) {
+        .safeAreaInset(edge: .top, spacing: 0) {
             if let error = authService.profileLoadError, authService.currentUserProfile == nil {
                 ProfileLoadErrorBanner(message: error) {
                     if let uid = authService.currentUser?.uid {

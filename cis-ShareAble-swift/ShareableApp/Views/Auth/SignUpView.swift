@@ -18,6 +18,8 @@ struct SignUpView: View {
                 TextField("CIS email", text: $email)
                     .textInputAutocapitalization(.never)
                     .keyboardType(.emailAddress)
+                    .autocorrectionDisabled()
+                    .textContentType(.username)
                 SecureField("Password (min 6 characters)", text: $password)
             }
 

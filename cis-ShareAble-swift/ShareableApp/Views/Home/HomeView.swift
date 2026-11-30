@@ -8,10 +8,15 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.isLoading {
+                if viewModel.isLoading && viewModel.items.isEmpty {
                     ProgressView()
                 } else if viewModel.items.isEmpty {
-                    ContentUnavailableView("No items yet", systemImage: "shippingbox")
+                    // In a ScrollView so pull-to-refresh still works when the
+                    // feed is empty (otherwise new items never appeared).
+                    ScrollView {
+                        ContentUnavailableView("No items yet", systemImage: "shippingbox")
+                            .containerRelativeFrame(.vertical)
+                    }
                 } else {
                     List(viewModel.items) { item in
                         NavigationLink(value: item) {
@@ -97,9 +102,26 @@ struct ItemRow: View {
     }
 }
 
+// Hash by id (stable identity for navigation), but compare *content* in ==.
+// Comparing only ids made SwiftUI treat a reloaded item as unchanged, so a
+// closed/reserved/rated item kept showing its old state until app restart.
+// (Equal values always have equal ids, so hashing by id stays consistent.)
 extension DonationItem: Hashable {
     static func == (lhs: DonationItem, rhs: DonationItem) -> Bool {
         lhs.id == rhs.id
+            && lhs.name == rhs.name
+            && lhs.quantity == rhs.quantity
+            && lhs.category == rhs.category
+            && lhs.time == rhs.time
+            && lhs.userId == rhs.userId
+            && lhs.username == rhs.username
+            && lhs.itemImageUrl == rhs.itemImageUrl
+            && lhs.closed == rhs.closed
+            && lhs.reserved == rhs.reserved
+            && lhs.reservedName == rhs.reservedName
+            && lhs.rating == rhs.rating
+            && lhs.suggestedYearLevelMin == rhs.suggestedYearLevelMin
+            && lhs.suggestedYearLevelMax == rhs.suggestedYearLevelMax
     }
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)

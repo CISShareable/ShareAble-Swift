@@ -1320,6 +1320,16 @@
           }
         }
       }
+    },
+    "Please log in with your CIS email address." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請使用您的 CIS 電子郵件地址登入。"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
