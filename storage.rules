@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// ShareAble — Cloud Storage security rules.
+// Keep the size limit in sync with StorageService.maxUploadBytes.
+//
+// Deploy with:  firebase deploy --only storage
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function verified() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower()
+             .matches('^[a-z0-9._%+-]+@(student[.])?cis[.]edu[.]hk$');
+    }
+
+    function validImage() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|heic)');
+    }
+
+    // New uploads: each user may only write to their own folder.
+    match /items/{uid}/{fileName} {
+      allow read: if verified();
+      allow create: if verified() && request.auth.uid == uid && validImage();
+      allow delete: if verified() && request.auth.uid == uid;
+    }
+
+    match /profile/{uid}/{fileName} {
+      allow read: if verified();
+      allow create: if verified() && request.auth.uid == uid && validImage();
+      allow delete: if verified() && request.auth.uid == uid;
+    }
+
+    // Older uploads used flat paths (e.g. "items/<uuid>.jpg", "<docId>.png").
+    // Keep them readable; nobody can write or overwrite them.
+    match /{allPaths=**} {
+      allow read: if verified();
+    }
+  }
+}

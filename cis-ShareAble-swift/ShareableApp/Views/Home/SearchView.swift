@@ -197,9 +197,9 @@ struct SearchResultsView: View {
     private var title: String {
         switch query {
         case .text(let value): return "\"\(value)\""
-        case .category("Users"): return "People"
+        case .category("Users"): return String(appLocalized: "People")
         case .category(let value): return ItemCategory.displayName(for: value)
-        case .yearLevel(let year): return "Year \(year)"
+        case .yearLevel(let year): return String(appLocalized: "Year \(year)")
         }
     }
 
@@ -230,7 +230,7 @@ struct UserRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AsyncImage(url: URL(string: user.profileImageUrl ?? "")) { image in
+            AsyncImage(url: ImageURLPolicy.trustedURL(user.profileImageUrl)) { image in
                 image.resizable().aspectRatio(contentMode: .fill)
             } placeholder: {
                 Image(systemName: "person.crop.circle.fill")
@@ -242,7 +242,9 @@ struct UserRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(user.username).font(.headline)
-                Text(user.email).font(.caption).foregroundStyle(.secondary)
+                if let yearLevel = user.yearLevel, (1...13).contains(yearLevel) {
+                    Text("Year \(yearLevel)").font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
         .padding(.vertical, 4)

@@ -9,7 +9,7 @@ struct LegalSection: Identifiable {
 }
 
 struct LegalDocumentView: View {
-    let title: String
+    let title: LocalizedStringKey
     var lastUpdated: String?
     let sections: [LegalSection]
 

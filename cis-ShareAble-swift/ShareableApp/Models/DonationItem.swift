@@ -140,31 +140,35 @@ extension DonationItem {
         case buyerCanCancelReserve
         case buyerCanRate
         case buyerSeesOwnRating(Int)
+        case reservedByOther
         case closed
     }
 
+    /// Ownership is decided first, then the item's state. The previous version
+    /// checked "is reserved" before "is closed" for the owner, so once a
+    /// reserved item was closed the owner still saw "Close item"; it also
+    /// told every viewer of a rated item "already rated by you", and let a
+    /// third person reserve an item someone else had already reserved.
     func viewerRole(currentUserId: String) -> ViewerRole {
-        if userId == currentUserId, let rating, rating >= 1 {
-            return .ownerSeesRating(Double(rating))
-        }
-        if let rating, rating >= 1 {
-            return .buyerSeesOwnRating(rating)
-        }
-        if let reserved, userId == currentUserId {
-            return .ownerAwaitingReturn(reservedByName: reservedName ?? "someone")
-        }
-        if reserved == currentUserId, closed {
-            return .buyerCanRate
-        }
-        if reserved == currentUserId {
-            return .buyerCanCancelReserve
-        }
-        if userId == currentUserId, !closed {
+        let isRated = (rating ?? 0) >= 1
+
+        if userId == currentUserId {
+            if isRated, let rating { return .ownerSeesRating(Double(rating)) }
+            if closed { return .closed }
+            if reserved != nil {
+                return .ownerAwaitingReturn(reservedByName: reservedName ?? String(appLocalized: "someone"))
+            }
             return .ownerCanClose
         }
-        if closed {
-            return .closed
+
+        if reserved == currentUserId {
+            if !closed { return .buyerCanCancelReserve }
+            if isRated, let rating { return .buyerSeesOwnRating(rating) }
+            return .buyerCanRate
         }
+
+        if closed { return .closed }
+        if reserved != nil { return .reservedByOther }
         return .buyerCanReserve
     }
 
@@ -172,13 +176,13 @@ extension DonationItem {
     var suggestedYearLevelDisplay: String? {
         switch (suggestedYearLevelMin, suggestedYearLevelMax) {
         case let (.some(min), .some(max)) where min == max:
-            return "Year \(min)"
+            return String(appLocalized: "Year \(min)")
         case let (.some(min), .some(max)):
-            return "Year \(min)–\(max)"
+            return String(appLocalized: "Year \(min)–\(max)")
         case let (.some(min), nil):
-            return "Year \(min)+"
+            return String(appLocalized: "Year \(min)+")
         case let (nil, .some(max)):
-            return "Up to Year \(max)"
+            return String(appLocalized: "Up to Year \(max)")
         case (nil, nil):
             return nil
         }

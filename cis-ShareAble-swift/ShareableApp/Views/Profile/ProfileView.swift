@@ -14,7 +14,7 @@ struct ProfileView: View {
                 if let profile = authService.currentUserProfile {
                     Section {
                         VStack(spacing: 8) {
-                            AsyncImage(url: URL(string: profile.profileImageUrl ?? "")) { $0.resizable() } placeholder: {
+                            AsyncImage(url: ImageURLPolicy.trustedURL(profile.profileImageUrl)) { $0.resizable() } placeholder: {
                                 Image(systemName: "person.crop.circle.fill").resizable()
                             }
                             .frame(width: 72, height: 72)
@@ -24,10 +24,13 @@ struct ProfileView: View {
                             Text(profile.username)
                                 .font(.title3.bold())
                                 .foregroundStyle(Color.brandGreenDark)
-                            Text(profile.email)
-                                .font(.caption)
-                                .foregroundStyle(Color.brandGreenDark)
-                            if let rating = profile.rating {
+                            if let email = authService.currentEmail {
+                                // Only you see this; it isn't stored in your public profile.
+                                Text(email)
+                                    .font(.caption)
+                                    .foregroundStyle(Color.brandGreenDark)
+                            }
+                            if let rating = ItemService.averageRating(of: myItems) {
                                 Text("Rating: \(rating, specifier: "%.1f")")
                                     .font(.caption)
                                     .foregroundStyle(Color.brandGreenDark)

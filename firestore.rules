@@ -1,0 +1,158 @@
+rules_version = '2';
+
+// ShareAble — Firestore security rules.
+//
+// The iOS app talks to Firestore directly, so these rules are the ONLY real
+// protection: anything the app "checks" can be skipped by calling Firebase
+// directly. Keep these in sync with:
+//   - AuthService.isCISEmail (email pattern)
+//   - ImageURLPolicy (Storage bucket URL prefix)
+//   - DonationItem.viewerRole / ItemService (who can do what to an item)
+//
+// Deploy with:  firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Exactly name@cis.edu.hk or name@student.cis.edu.hk.
+    function hasCISEmail() {
+      return signedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower()
+             .matches('^[a-z0-9._%+-]+@(student[.])?cis[.]edu[.]hk$');
+    }
+
+    // Signed in with a CIS address they have proven they own.
+    function verified() {
+      return hasCISEmail() && request.auth.token.email_verified == true;
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // Only download URLs from this project's own Storage bucket, so a
+    // document can't make every viewer load an arbitrary external URL.
+    function isTrustedImageUrl(url) {
+      return url is string
+        && url.matches('^https://firebasestorage[.]googleapis[.]com/v0/b/shareable-37f85[.]appspot[.]com/o/.+');
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // ---------- users ----------
+    // Public profile only: username, year level, photo. Email and phone
+    // must never be stored here because every signed-in user can read it.
+
+    function validUsername(name) {
+      return name is string && name.size() >= 1 && name.size() <= 40;
+    }
+
+    function noPrivateOrForgeableFields(data) {
+      return !data.keys().hasAny(['email', 'phone', 'rating', 'ratingSum', 'ratingCount']);
+    }
+
+    match /users/{userId} {
+      allow read: if verified();
+
+      // Sign-up happens before the email is verified, so creation only
+      // needs a CIS address. Everything else requires verification.
+      allow create: if hasCISEmail()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['username', 'userId', 'yearLevel'])
+        && request.resource.data.userId == userId
+        && validUsername(request.resource.data.username)
+        && (!('yearLevel' in request.resource.data) || request.resource.data.yearLevel is int);
+
+      // Edit your own username / photo. Year level, userId and ratings
+      // can't be changed by the user.
+      allow update: if verified()
+        && request.auth.uid == userId
+        && changedKeys().hasOnly(['username', 'profileImageUrl',
+                                  'email', 'phone', 'rating', 'ratingSum', 'ratingCount'])
+        && noPrivateOrForgeableFields(request.resource.data)
+        && validUsername(request.resource.data.username)
+        && (!('profileImageUrl' in request.resource.data)
+            || isTrustedImageUrl(request.resource.data.profileImageUrl));
+
+      allow delete: if false;
+    }
+
+    // ---------- items ----------
+    // Legacy items may lack `closed` and may have `reserved: null`.
+
+    function isOpen(d) {
+      return !('closed' in d) || d.closed == false;
+    }
+    function isUnreserved(d) {
+      return !('reserved' in d) || d.reserved == null;
+    }
+    function isUnrated(d) {
+      return !('rating' in d) || d.rating == null;
+    }
+
+    match /items/{itemId} {
+      allow read: if verified();
+
+      allow create: if verified()
+        && request.resource.data.keys().hasOnly([
+             'name', 'quantity', 'category', 'time', 'userId', 'username',
+             'itemImageUrl', 'closed', 'suggestedYearLevelMin', 'suggestedYearLevelMax'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.username == myProfile().username
+        && request.resource.data.closed == false
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 100
+        && request.resource.data.quantity is string && request.resource.data.quantity.size() <= 50
+        && request.resource.data.category is string && request.resource.data.category.size() <= 40
+        && isTrustedImageUrl(request.resource.data.itemImageUrl);
+
+      // Owner closes their item (one-way; reserved or not).
+      allow update: if verified()
+        && resource.data.userId == request.auth.uid
+        && isOpen(resource.data)
+        && changedKeys().hasOnly(['closed'])
+        && request.resource.data.closed == true;
+
+      // Someone else reserves an open, unreserved item, under their own
+      // uid and their real username.
+      allow update: if verified()
+        && resource.data.userId != request.auth.uid
+        && isOpen(resource.data)
+        && isUnreserved(resource.data)
+        && changedKeys().hasOnly(['reserved', 'reservedName'])
+        && request.resource.data.reserved == request.auth.uid
+        && request.resource.data.reservedName == myProfile().username;
+
+      // The reserver cancels while the item is still open.
+      allow update: if verified()
+        && resource.data.reserved == request.auth.uid
+        && isOpen(resource.data)
+        && changedKeys().hasOnly(['reserved', 'reservedName'])
+        && isUnreserved(request.resource.data)
+        && !('reservedName' in request.resource.data);
+
+      // The reserver rates once, after the owner has closed the item.
+      allow update: if verified()
+        && resource.data.reserved == request.auth.uid
+        && resource.data.userId != request.auth.uid
+        && !isOpen(resource.data)
+        && isUnrated(resource.data)
+        && changedKeys().hasOnly(['rating'])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
+
+      allow delete: if verified() && resource.data.userId == request.auth.uid;
+    }
+
+    // Deny everything else by default.
+  }
+}

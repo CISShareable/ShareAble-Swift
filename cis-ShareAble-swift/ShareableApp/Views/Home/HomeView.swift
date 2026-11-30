@@ -53,7 +53,7 @@ struct ItemRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AsyncImage(url: URL(string: item.itemImageUrl)) { image in
+            AsyncImage(url: ImageURLPolicy.trustedURL(item.itemImageUrl)) { image in
                 image.resizable().aspectRatio(contentMode: .fill)
             } placeholder: {
                 Color.gray.opacity(0.2)
