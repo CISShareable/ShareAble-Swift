@@ -21,7 +21,7 @@ final class AuthService: ObservableObject {
     /// after `reloadVerificationStatus()`.
     @Published private(set) var isEmailVerified = false
     /// Set right after sign-up, which sends the first verification email.
-    private(set) var justSentVerificationEmail = false
+    @Published private(set) var justSentVerificationEmail = false
 
     private var authHandle: AuthStateDidChangeListenerHandle?
     private let db = Firestore.firestore()
@@ -55,7 +55,19 @@ final class AuthService: ObservableObject {
 
     func fetchProfile(uid: String) async {
         do {
-            let snapshot = try await db.collection("users").document(uid).getDocument()
+            let ref = db.collection("users").document(uid)
+            var snapshot = try await ref.getDocument()
+            if !snapshot.exists {
+                // Account exists in Auth but its profile was never written
+                // (e.g. a sign-up whose profile write failed). Recreate a
+                // basic one rather than leaving the user stuck.
+                let email = currentUser?.email ?? ""
+                let fallbackName = String(email.split(separator: "@").first ?? "User")
+                let profile = AppUser(id: uid, username: fallbackName, userId: uid,
+                                      yearLevel: Self.yearLevel(fromEmail: email))
+                try await ref.setData(try Firestore.Encoder().encode(profile))
+                snapshot = try await ref.getDocument()
+            }
             let profile = try snapshot.data(as: AppUser.self)
             currentUserProfile = profile
             profileLoadError = nil
@@ -88,6 +100,7 @@ final class AuthService: ObservableObject {
 
     enum AuthFlowError: LocalizedError {
         case invalidEmailDomain
+        case notCISLogin
         case invalidEmailFormat
         case notSignedIn
 
@@ -95,6 +108,8 @@ final class AuthService: ObservableObject {
             switch self {
             case .invalidEmailDomain:
                 return String(appLocalized: "Please use a CIS affiliated email to register an account.")
+            case .notCISLogin:
+                return String(appLocalized: "Please log in with your CIS email address.")
             case .invalidEmailFormat:
                 return String(appLocalized: "Invalid email format. Please use a valid CIS email.")
             case .notSignedIn:
@@ -138,7 +153,17 @@ final class AuthService: ObservableObject {
             userId: uid,
             yearLevel: yearLevel
         )
-        try db.collection("users").document(uid).setData(from: userDoc)
+        // Awaited (the old fire-and-forget `setData(from:)` hid failures,
+        // leaving an account with no profile and the app stuck on
+        // "Couldn't load your profile").
+        do {
+            let data = try Firestore.Encoder().encode(userDoc)
+            try await db.collection("users").document(uid).setData(data)
+        } catch {
+            // Don't leave a half-created account behind.
+            try? await result.user.delete()
+            throw error
+        }
         try await result.user.sendEmailVerification()
         justSentVerificationEmail = true
     }
@@ -191,7 +216,7 @@ final class AuthService: ObservableObject {
 
     func signIn(email: String, password: String) async throws {
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard Self.isCISEmail(email) else { throw AuthFlowError.invalidEmailDomain }
+        guard Self.isCISEmail(email) else { throw AuthFlowError.notCISLogin }
         try await Auth.auth().signIn(withEmail: email, password: password)
     }
 
@@ -210,9 +235,23 @@ final class AuthService: ObservableObject {
 
     func updateUsername(_ username: String) async throws {
         guard let uid = currentUser?.uid else { throw AuthFlowError.notSignedIn }
-        try await db.collection("users").document(uid).updateData([
-            "username": username.trimmingCharacters(in: .whitespacesAndNewlines),
-        ])
+        let newName = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        try await db.collection("users").document(uid).updateData(["username": newName])
+
+        // Listings store a copy of the owner's name; update those too so
+        // they don't keep showing the old one. firestore.rules only allows
+        // this when the new value matches the (just-updated) profile.
+        do {
+            let mine = try await db.collection("items").whereField("userId", isEqualTo: uid).getDocuments()
+            let stale = mine.documents.filter { ($0.data()["username"] as? String) != newName }
+            for chunk in stride(from: 0, to: stale.count, by: 400).map({ Array(stale[$0..<min($0 + 400, stale.count)]) }) {
+                let batch = db.batch()
+                chunk.forEach { batch.updateData(["username": newName], forDocument: $0.reference) }
+                try await batch.commit()
+            }
+        } catch {
+            print("Couldn't update username on listings: \(error)")
+        }
         await fetchProfile(uid: uid)
     }
 

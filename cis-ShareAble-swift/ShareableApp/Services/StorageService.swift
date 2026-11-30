@@ -107,10 +107,18 @@ enum ImageURLPolicy {
     static func trustedURL(_ urlString: String?) -> URL? {
         guard let urlString, let bucket,
               let components = URLComponents(string: urlString),
-              components.scheme == "https",
-              components.host == "firebasestorage.googleapis.com",
               components.percentEncodedPath.hasPrefix("/v0/b/\(bucket)/o/")
         else { return nil }
-        return components.url
+        if components.scheme == "https", components.host == "firebasestorage.googleapis.com" {
+            return components.url
+        }
+        #if DEBUG
+        // Local Storage emulator (see AppDelegate.connectToLocalEmulatorsIfRequested).
+        if ProcessInfo.processInfo.environment["USE_FIREBASE_EMULATOR"] == "1",
+           components.scheme == "http", components.host == "127.0.0.1", components.port == 9199 {
+            return components.url
+        }
+        #endif
+        return nil
     }
 }
