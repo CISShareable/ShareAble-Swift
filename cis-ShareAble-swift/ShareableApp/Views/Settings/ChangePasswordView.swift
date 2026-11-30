@@ -47,7 +47,7 @@ struct ChangePasswordView: View {
         .onAppear {
             
             if requireMatchWithCurrentUser, email.isEmpty {
-                email = authService.currentUserProfile?.email ?? authService.currentUser?.email ?? ""
+                email = authService.currentEmail ?? ""
             }
         }
     }
@@ -59,7 +59,7 @@ struct ChangePasswordView: View {
         if requireMatchWithCurrentUser,
            let currentEmail = authService.currentUser?.email,
            currentEmail != email {
-            statusMessage = "Incorrect email!"
+            statusMessage = String(appLocalized: "Incorrect email!")
             isError = true
             return
         }
@@ -68,9 +68,9 @@ struct ChangePasswordView: View {
         defer { isSending = false }
         do {
             try await authService.sendPasswordReset(email: email)
-            statusMessage = "Password reset email sent!"
+            statusMessage = String(appLocalized: "Password reset email sent!")
         } catch {
-            statusMessage = "Failed to send password reset email: \(error.localizedDescription)"
+            statusMessage = String(appLocalized: "Failed to send password reset email: \(error.localizedDescription)")
             isError = true
         }
     }

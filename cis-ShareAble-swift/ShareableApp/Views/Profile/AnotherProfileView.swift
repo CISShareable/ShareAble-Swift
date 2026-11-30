@@ -18,7 +18,7 @@ struct AnotherProfileView: View {
                 List {
                     Section {
                         VStack(spacing: 8) {
-                            AsyncImage(url: URL(string: user.profileImageUrl ?? "")) { image in
+                            AsyncImage(url: ImageURLPolicy.trustedURL(user.profileImageUrl)) { image in
                                 image.resizable().aspectRatio(contentMode: .fill)
                             } placeholder: {
                                 Image(systemName: "person.crop.circle.fill")
@@ -32,7 +32,7 @@ struct AnotherProfileView: View {
                             Text(user.username)
                                 .font(.title3.bold())
                                 .foregroundStyle(Color.brandGreenDark)
-                            if let rating = user.rating {
+                            if let rating = ItemService.averageRating(of: listings) {
                                 Text("Rating: \(rating, specifier: "%.1f")")
                                     .font(.caption)
                                     .foregroundStyle(Color.brandGreenDark)
@@ -49,7 +49,9 @@ struct AnotherProfileView: View {
                             Text("No items listed yet").foregroundStyle(.secondary)
                         } else {
                             ForEach(listings) { item in
-                                NavigationLink(value: item) {
+                                NavigationLink {
+                                    ProductInfoView(item: item)
+                                } label: {
                                     ItemRow(item: item)
                                 }
                             }
@@ -61,26 +63,25 @@ struct AnotherProfileView: View {
                             Text("No completed reservations yet").foregroundStyle(.secondary)
                         } else {
                             ForEach(reservations) { item in
-                                NavigationLink(value: item) {
+                                NavigationLink {
+                                    ProductInfoView(item: item)
+                                } label: {
                                     ItemRow(item: item)
                                 }
                             }
                         }
                     }
                 }
-                // Deliberately no .navigationDestination(for: DonationItem.self)
-                // here — this view is always reached from SearchResultsView,
-                // which already declares that destination for the same
-                // NavigationStack. Registering it again here would create the
-                // exact "declared earlier on stack, only closest to root
-                // used" duplicate warning. If AnotherProfileView ever gets a
-                // second entry point outside of Search, move the destination
-                // here instead of duplicating it.
+                // Destination-style links (not NavigationLink(value:)): this view
+                // is pushed from Search, whose stack only registers
+                // item-binding destinations, so value links here had no
+                // matching .navigationDestination and tapping did nothing.
+                // Closure links work from any stack this view is pushed onto.
             } else {
                 ContentUnavailableView("User not found", systemImage: "person.slash")
             }
         }
-        .navigationTitle(user?.username ?? "Profile")
+        .navigationTitle(user?.username ?? String(appLocalized: "Profile"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
     }
@@ -88,17 +89,16 @@ struct AnotherProfileView: View {
     private func load() async {
         isLoading = true
         defer { isLoading = false }
-        do {
-            async let userFetch = ItemService.shared.fetchUser(id: userId)
-            async let listingsFetch = ItemService.shared.fetchItems(forUserId: userId)
-            async let reservationsFetch = ItemService.shared.fetchCompletedReservations(forUserId: userId)
+        // Loaded independently so one failure (e.g. a malformed reservation
+        // document) doesn't blank out the user's listings as well.
+        async let userFetch = try? ItemService.shared.fetchUser(id: userId)
+        async let listingsFetch = try? ItemService.shared.fetchItems(forUserId: userId)
+        async let reservationsFetch = try? ItemService.shared.fetchCompletedReservations(forUserId: userId)
 
-            user = try await userFetch
-            listings = try await listingsFetch
-            reservations = try await reservationsFetch
-        } catch {
-            print("Error loading profile: \(error)")
-        }
+        user = await userFetch ?? nil
+        listings = await listingsFetch ?? []
+        reservations = await reservationsFetch ?? []
+        listings.sort { !$0.closed && $1.closed }
     }
 }
 

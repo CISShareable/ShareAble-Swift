@@ -12,28 +12,36 @@ import Foundation
 /// purely presentational and safe to reword any time.
 struct ItemCategory: Identifiable, Hashable {
     let id: String
-    let displayName: String
+
+    /// Localized label. Computed (not stored) so it follows the current
+    /// in-app language each time it's read.
+    var displayName: String {
+        switch id {
+        case "Books": return String(appLocalized: "Books")
+        case "Clothing": return String(appLocalized: "Clothing")
+        case "Educational": return String(appLocalized: "Educational")
+        case "Food": return String(appLocalized: "Food")
+        case "ForChildren": return String(appLocalized: "For Children")
+        case "SportsEquipment": return String(appLocalized: "Sports Equipment")
+        case "Toys": return String(appLocalized: "Toys")
+        case "Furniture": return String(appLocalized: "Furniture")
+        case "Electronics": return String(appLocalized: "Electronics")
+        case "Stationery": return String(appLocalized: "Stationery")
+        case "HouseholdItems": return String(appLocalized: "Household Items")
+        case "Others": return String(appLocalized: "Others")
+        default: return id
+        }
+    }
 
     static let all: [ItemCategory] = [
-        ItemCategory(id: "Books", displayName: "Books"),
-        ItemCategory(id: "Clothing", displayName: "Clothing"),
-        ItemCategory(id: "Educational", displayName: "Educational"),
-        ItemCategory(id: "Food", displayName: "Food"),
-        ItemCategory(id: "ForChildren", displayName: "For Children"),
-        ItemCategory(id: "SportsEquipment", displayName: "Sports Equipment"),
-        ItemCategory(id: "Toys", displayName: "Toys"),
-        ItemCategory(id: "Furniture", displayName: "Furniture"),
-        ItemCategory(id: "Electronics", displayName: "Electronics"),
-        ItemCategory(id: "Stationery", displayName: "Stationery"),
-        ItemCategory(id: "HouseholdItems", displayName: "Household Items"),
-        ItemCategory(id: "Others", displayName: "Others"),
-    ]
+        "Books", "Clothing", "Educational", "Food", "ForChildren", "SportsEquipment",
+        "Toys", "Furniture", "Electronics", "Stationery", "HouseholdItems", "Others",
+    ].map { ItemCategory(id: $0) }
 
     /// Looks up the display name for a raw category id stored in Firestore.
     /// Falls back to the raw id itself for any legacy/unrecognized value
     /// already sitting in the database, so nothing renders blank.
     static func displayName(for id: String) -> String {
-        all.first(where: { $0.id == id })?.displayName ?? id
+        ItemCategory(id: id).displayName
     }
 }
-

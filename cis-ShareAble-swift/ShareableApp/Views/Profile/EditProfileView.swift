@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import FirebaseAuth
 
 /// Replaces editProfile.html + editProfile.js
 struct EditProfileView: View {
@@ -30,11 +31,12 @@ struct EditProfileView: View {
 
             Section("Your info") {
                 TextField("Username", text: $viewModel.username)
-                TextField("Email", text: $viewModel.email)
-                    .textInputAutocapitalization(.never)
-                    .keyboardType(.emailAddress)
-                TextField("Phone", text: $viewModel.phone)
-                    .keyboardType(.phonePad)
+                if let email = authService.currentEmail {
+                    // Your school login. Shown for reference only: it can't be
+                    // changed in the app and isn't visible to other users.
+                    LabeledContent("Email", value: email)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if let errorMessage = viewModel.errorMessage {
@@ -56,7 +58,7 @@ struct EditProfileView: View {
                         Text("Save changes")
                     }
                 }
-                .disabled(viewModel.username.isEmpty || viewModel.isSaving)
+                .disabled(viewModel.username.trimmingCharacters(in: .whitespaces).isEmpty || viewModel.isSaving)
             }
         }
         .navigationTitle("Edit profile")
@@ -69,8 +71,7 @@ struct EditProfileView: View {
     private var profileImage: some View {
         if let image = viewModel.selectedImage {
             Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
-        } else if let urlString = authService.currentUserProfile?.profileImageUrl,
-                  let url = URL(string: urlString) {
+        } else if let url = ImageURLPolicy.trustedURL(authService.currentUserProfile?.profileImageUrl) {
             AsyncImage(url: url) { $0.resizable().aspectRatio(contentMode: .fill) } placeholder: {
                 Image(systemName: "person.crop.circle.fill").resizable()
             }
@@ -83,8 +84,6 @@ struct EditProfileView: View {
 @MainActor
 final class EditProfileViewModel: ObservableObject {
     @Published var username = ""
-    @Published var email = ""
-    @Published var phone = ""
 
     @Published var selectedImage: UIImage?
 
@@ -97,8 +96,6 @@ final class EditProfileViewModel: ObservableObject {
     func load(from profile: AppUser?) {
         guard !didLoadInitialValues, let profile else { return }
         username = profile.username
-        email = profile.email
-        phone = profile.phone ?? ""
         didLoadInitialValues = true
     }
 
@@ -110,10 +107,10 @@ final class EditProfileViewModel: ObservableObject {
         defer { isSaving = false }
 
         do {
-            try await AuthService.shared.updateProfile(username: username, email: email, phone: phone)
+            try await AuthService.shared.updateUsername(username)
 
-            if let selectedImage {
-                let url = try await StorageService.shared.uploadProfileImage(selectedImage)
+            if let selectedImage, let uid = AuthService.shared.currentUser?.uid {
+                let url = try await StorageService.shared.uploadProfileImage(selectedImage, uid: uid)
                 try await AuthService.shared.updateProfileImageURL(url)
             }
         } catch {

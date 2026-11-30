@@ -14,7 +14,7 @@ struct ProductInfoView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                AsyncImage(url: URL(string: viewModel.item.itemImageUrl)) { image in
+                AsyncImage(url: ImageURLPolicy.trustedURL(viewModel.item.itemImageUrl)) { image in
                     image.resizable().aspectRatio(contentMode: .fit)
                 } placeholder: {
                     Color.gray.opacity(0.2)
@@ -38,9 +38,23 @@ struct ProductInfoView: View {
                         .clipShape(Capsule())
                 }
 
-                Text("Uploaded on \(viewModel.item.time) by \(viewModel.item.username)")
+                Text("Uploaded on \(viewModel.item.time)")
                     .font(.caption)
-                    .foregroundStyle(Color.brandGreenLight)
+                    .foregroundStyle(.secondary)
+
+                if !viewModel.item.userId.isEmpty, viewModel.item.userId != authService.currentUser?.uid {
+                    NavigationLink {
+                        AnotherProfileView(userId: viewModel.item.userId)
+                    } label: {
+                        Label("By \(viewModel.item.username)", systemImage: "person.crop.circle")
+                            .font(.caption.bold())
+                            .foregroundStyle(Color.brandGreenLight)
+                    }
+                } else {
+                    Text("By \(viewModel.item.username)")
+                        .font(.caption)
+                        .foregroundStyle(Color.brandGreenLight)
+                }
 
                 Divider()
 
@@ -50,79 +64,112 @@ struct ProductInfoView: View {
         }
         .navigationTitle("Item")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await viewModel.refresh() }
+        .refreshable { await viewModel.refresh() }
     }
 
     @ViewBuilder
     private var actionArea: some View {
         if let currentUserId = authService.currentUser?.uid {
-            switch viewModel.item.viewerRole(currentUserId: currentUserId) {
-            case .ownerSeesRating(let rating):
-                Text("This item is already rated: \(rating, specifier: "%.1f")")
-                    .foregroundStyle(.red)
+            VStack(alignment: .leading, spacing: 12) {
+                switch viewModel.item.viewerRole(currentUserId: currentUserId) {
+                case .ownerSeesRating(let rating):
+                    Text("This item was rated \(rating, specifier: "%.1f") / 5")
+                        .foregroundStyle(Color.brandGreenDark)
 
-            case .buyerSeesOwnRating(let rating):
-                Text("This item is already rated by you: \(rating)")
-                    .foregroundStyle(.red)
+                case .buyerSeesOwnRating(let rating):
+                    Text("You rated this item \(rating) / 5")
+                        .foregroundStyle(Color.brandGreenDark)
 
-            case .ownerAwaitingReturn(let reservedByName):
-                VStack(spacing: 12) {
+                case .ownerAwaitingReturn(let reservedByName):
                     Text("This item is reserved by \(reservedByName)")
                         .foregroundStyle(.red)
                     Button("Close item") {
                         Task { await viewModel.closeItem() }
                     }
                     .buttonStyle(.borderedProminent)
-                }
 
-            case .buyerCanRate:
-                RatingPrompt { rating in
-                    Task { await viewModel.submitRating(rating) }
-                }
-
-            case .buyerCanCancelReserve:
-                Button("Cancel reserve") {
-                    Task { await viewModel.cancelReservation() }
-                }
-                .buttonStyle(.bordered)
-
-            case .ownerCanClose:
-                Button("Close item") {
-                    Task { await viewModel.closeItem() }
-                }
-                .buttonStyle(.borderedProminent)
-
-            case .closed:
-                Text("This item is closed!")
-                    .foregroundStyle(.red)
-
-            case .buyerCanReserve:
-                Button("Reserve item") {
-                    Task {
-                        await viewModel.reserve(
-                            userId: currentUserId,
-                            username: authService.currentUserProfile?.username ?? ""
-                        )
+                case .buyerCanRate:
+                    RatingPrompt(isSubmitting: viewModel.isWorking) { rating in
+                        Task { await viewModel.submitRating(rating, raterUserId: currentUserId) }
                     }
+
+                case .buyerCanCancelReserve:
+                    Text("You have reserved this item.")
+                        .foregroundStyle(Color.brandGreenDark)
+                    Button("Cancel reserve") {
+                        Task { await viewModel.cancelReservation() }
+                    }
+                    .buttonStyle(.bordered)
+
+                case .ownerCanClose:
+                    Button("Close item") {
+                        Task { await viewModel.closeItem() }
+                    }
+                    .buttonStyle(.borderedProminent)
+
+                case .reservedByOther:
+                    Text("This item has already been reserved.")
+                        .foregroundStyle(.orange)
+
+                case .closed:
+                    Text("This item is closed!")
+                        .foregroundStyle(.red)
+
+                case .buyerCanReserve:
+                    Button("Reserve item") {
+                        Task {
+                            await viewModel.reserve(
+                                userId: currentUserId,
+                                username: authService.currentUserProfile?.username ?? ""
+                            )
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
+
+                if let errorMessage = viewModel.errorMessage {
+                    Text(errorMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
             }
+            .disabled(viewModel.isWorking)
         }
     }
 }
 
+/// Tap a star (1–5), then Submit. Replaces an unlabeled slider that gave no
+/// indication of the value being submitted.
 struct RatingPrompt: View {
-    @State private var rating: Double = 3
+    var isSubmitting: Bool = false
     let onSubmit: (Int) -> Void
+    @State private var rating = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("Rate your experience")
                 .font(.subheadline.bold())
-            Slider(value: $rating, in: 1...5, step: 1)
-            Button("Submit") {
-                onSubmit(Int(rating))
+            HStack(spacing: 8) {
+                ForEach(1...5, id: \.self) { star in
+                    Button {
+                        rating = star
+                    } label: {
+                        Image(systemName: star <= rating ? "star.fill" : "star")
+                            .font(.title2)
+                            .foregroundStyle(star <= rating ? Color.yellow : Color.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("\(star) stars"))
+                }
+            }
+            Button {
+                onSubmit(rating)
+            } label: {
+                if isSubmitting { ProgressView() } else { Text("Submit rating") }
             }
             .buttonStyle(.borderedProminent)
+            .disabled(rating == 0 || isSubmitting)
         }
     }
 }
@@ -130,51 +177,48 @@ struct RatingPrompt: View {
 @MainActor
 final class ProductInfoViewModel: ObservableObject {
     @Published var item: DonationItem
+    @Published var errorMessage: String?
+    @Published var isWorking = false
 
     init(item: DonationItem) {
         self.item = item
     }
 
-    func reserve(userId: String, username: String) async {
+    /// The item handed in from a list can be stale (e.g. the owner closed it
+    /// after the list loaded), which showed the wrong buttons. Re-read it.
+    func refresh() async {
         guard let id = item.id else { return }
-        do {
-            try await ItemService.shared.reserve(itemId: id, byUserId: userId, reserverName: username)
-            item.reserved = userId
-            item.reservedName = username
-        } catch {
-            print("Error reserving item: \(error)")
+        if let fresh = try? await ItemService.shared.fetchItem(id: id) {
+            item = fresh
         }
+    }
+
+    private func perform(_ action: (String) async throws -> Void) async {
+        guard let id = item.id else { return }
+        errorMessage = nil
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await action(id)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        await refresh()
+    }
+
+    func reserve(userId: String, username: String) async {
+        await perform { try await ItemService.shared.reserve(itemId: $0, byUserId: userId, reserverName: username) }
     }
 
     func cancelReservation() async {
-        guard let id = item.id else { return }
-        do {
-            try await ItemService.shared.cancelReservation(itemId: id)
-            item.reserved = nil
-            item.reservedName = nil
-        } catch {
-            print("Error cancelling reservation: \(error)")
-        }
+        await perform { try await ItemService.shared.cancelReservation(itemId: $0) }
     }
 
     func closeItem() async {
-        guard let id = item.id else { return }
-        do {
-            try await ItemService.shared.closeItem(itemId: id)
-            item.closed = true
-        } catch {
-            print("Error closing item: \(error)")
-        }
+        await perform { try await ItemService.shared.closeItem(itemId: $0) }
     }
 
-    func submitRating(_ rating: Int) async {
-        guard let id = item.id else { return }
-        do {
-            try await ItemService.shared.submitRating(itemId: id, ownerUserId: item.userId, rating: rating)
-            item.rating = rating
-        } catch {
-            print("Error submitting rating: \(error)")
-        }
+    func submitRating(_ rating: Int, raterUserId: String) async {
+        await perform { try await ItemService.shared.submitRating(itemId: $0, raterUserId: raterUserId, rating: rating) }
     }
 }
-

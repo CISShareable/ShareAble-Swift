@@ -14,7 +14,7 @@ final class ItemService: ObservableObject {
     /// home.js: loads the feed of items.
     func fetchAllItems() async throws -> [DonationItem] {
         let snapshot = try await db.collection("items").getDocuments()
-        return try snapshot.documents.compactMap { try $0.data(as: DonationItem.self) }
+        return snapshot.documents.compactMap { try? $0.data(as: DonationItem.self) }
     }
 
     /// product_info.js: single item by ID.
@@ -28,7 +28,7 @@ final class ItemService: ObservableObject {
         let snapshot = try await db.collection("items")
             .whereField("userId", isEqualTo: userId)
             .getDocuments()
-        return try snapshot.documents.compactMap { try $0.data(as: DonationItem.self) }
+        return snapshot.documents.compactMap { try? $0.data(as: DonationItem.self) }
     }
 
     /// result.js: filters open (non-closed) items by name OR category matching
@@ -84,7 +84,7 @@ final class ItemService: ObservableObject {
     /// result.js "Users" category: browse all user profiles instead of items.
     func fetchAllUsers() async throws -> [AppUser] {
         let snapshot = try await db.collection("users").getDocuments()
-        return try snapshot.documents.compactMap { try $0.data(as: AppUser.self) }
+        return snapshot.documents.compactMap { try? $0.data(as: AppUser.self) }
     }
 
     // MARK: - Write
@@ -97,11 +97,33 @@ final class ItemService: ObservableObject {
 
     // MARK: - State transitions (product_info.js button logic)
 
+    enum ReserveError: LocalizedError {
+        case unavailable
+        var errorDescription: String? {
+            String(appLocalized: "Sorry, this item has already been reserved or closed.")
+        }
+    }
+
+    /// Reserves inside a transaction so two people tapping "Reserve" at the
+    /// same time can't overwrite each other, and an owner can't reserve
+    /// their own item.
     func reserve(itemId: String, byUserId userId: String, reserverName: String) async throws {
-        try await db.collection("items").document(itemId).updateData([
-            "reserved": userId,
-            "reservedName": reserverName,
-        ])
+        let itemRef = db.collection("items").document(itemId)
+        _ = try await db.runTransaction { transaction, errorPointer -> Any? in
+            do {
+                let item = try transaction.getDocument(itemRef).data(as: DonationItem.self)
+                guard !item.closed, item.reserved == nil, item.userId != userId else {
+                    throw ReserveError.unavailable
+                }
+                transaction.updateData([
+                    "reserved": userId,
+                    "reservedName": reserverName,
+                ], forDocument: itemRef)
+            } catch {
+                errorPointer?.pointee = error as NSError
+            }
+            return nil
+        }
     }
 
     func cancelReservation(itemId: String) async throws {
@@ -117,27 +139,56 @@ final class ItemService: ObservableObject {
         ])
     }
 
-    /// Submits a rating: updates the item's own rating, and rolls it into
-    /// the owning user's running average (mirrors the ratingSum/ratingCount
-    /// logic in product_info.js).
-    func submitRating(itemId: String, ownerUserId: String, rating: Int) async throws {
-        let userRef = db.collection("users").document(ownerUserId)
+    enum RatingError: LocalizedError {
+        case invalidRating, notAllowed, alreadyRated
+        var errorDescription: String? {
+            switch self {
+            case .invalidRating: return String(appLocalized: "Please choose a rating from 1 to 5 stars.")
+            case .notAllowed: return String(appLocalized: "Only the person who received this item can rate it, after it has been closed.")
+            case .alreadyRated: return String(appLocalized: "This item has already been rated.")
+            }
+        }
+    }
+
+    /// Submits a rating for a completed donation.
+    ///
+    /// The previous version read and wrote the *owner's* user document first
+    /// and only then the item. If the owner's profile couldn't be written
+    /// (Firestore rules normally only let a user edit their own profile) the
+    /// whole call threw before the item was ever marked as rated — so rating
+    /// silently did nothing. It also had no guard against rating twice.
+    ///
+    /// Now only the item is written, inside a transaction that re-checks the
+    /// item is closed, reserved by this user and not yet rated (firestore.rules
+    /// enforces the same). A user's overall rating is computed from their
+    /// rated items (averageRating(of:)) rather than stored on their profile,
+    /// where anyone could have overwritten it.
+    func submitRating(itemId: String, raterUserId: String, rating: Int) async throws {
+        guard (1...5).contains(rating) else { throw RatingError.invalidRating }
         let itemRef = db.collection("items").document(itemId)
 
-        let userSnapshot = try await userRef.getDocument()
-        let currentUser = try userSnapshot.data(as: AppUser.self)
+        _ = try await db.runTransaction { transaction, errorPointer -> Any? in
+            do {
+                let snapshot = try transaction.getDocument(itemRef)
+                let item = try snapshot.data(as: DonationItem.self)
+                guard item.closed, item.reserved == raterUserId, item.userId != raterUserId else {
+                    throw RatingError.notAllowed
+                }
+                guard (item.rating ?? 0) < 1 else { throw RatingError.alreadyRated }
+                transaction.updateData(["rating": rating], forDocument: itemRef)
+            } catch {
+                errorPointer?.pointee = error as NSError
+            }
+            return nil
+        }
+    }
 
-        let newSum = (currentUser.ratingSum ?? 0) + Double(rating)
-        let newCount = (currentUser.ratingCount ?? 0) + 1
-        let newAverage = newSum / Double(newCount)
-
-        try await userRef.updateData([
-            "ratingSum": newSum,
-            "ratingCount": newCount,
-            "rating": newAverage,
-        ])
-        try await itemRef.updateData([
-            "rating": rating
-        ])
+    /// Average of the per-item ratings on a user's listings, or nil if none
+    /// have been rated. Used for display so it doesn't depend on the
+    /// denormalized aggregate on the user document.
+    nonisolated static func averageRating(of items: [DonationItem]) -> Double? {
+        let ratings = items.compactMap(\.rating).filter { $0 >= 1 }
+        guard !ratings.isEmpty else { return nil }
+        return Double(ratings.reduce(0, +)) / Double(ratings.count)
     }
 }

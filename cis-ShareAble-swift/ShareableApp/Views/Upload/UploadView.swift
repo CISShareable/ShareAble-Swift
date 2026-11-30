@@ -106,15 +106,15 @@ final class UploadViewModel: ObservableObject {
         errorMessage = nil
 
         guard let userId, let username else {
-            errorMessage = "You must be logged in to upload an item."
+            errorMessage = String(appLocalized: "You must be logged in to upload an item.")
             return
         }
         guard let image = selectedImage else {
-            errorMessage = "No image uploaded."
+            errorMessage = String(appLocalized: "No image uploaded.")
             return
         }
         guard !itemName.isEmpty else {
-            errorMessage = "Please give your item a name."
+            errorMessage = String(appLocalized: "Please give your item a name.")
             return
         }
 
@@ -122,7 +122,7 @@ final class UploadViewModel: ObservableObject {
         defer { isSubmitting = false }
 
         do {
-            let imageURL = try await StorageService.shared.uploadItemImage(image)
+            let imageURL = try await StorageService.shared.uploadItemImage(image, uid: userId)
 
             let formatter = DateFormatter()
             formatter.dateFormat = "yyyy-MM-dd"

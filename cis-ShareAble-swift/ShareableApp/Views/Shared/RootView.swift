@@ -3,11 +3,19 @@ import FirebaseAuth
 
 struct RootView: View {
     @EnvironmentObject var authService: AuthService
+    @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
         Group {
             if authService.isLoading {
                 ProgressView()
+            } else if authService.isSignedIn && !languageManager.hasChosenLanguage {
+                // First login on this device: ask English / 繁體中文.
+                LanguageSelectionView(isOnboarding: true)
+            } else if authService.isSignedIn && !authService.isEmailVerified {
+                // Must prove they own the CIS address before using the app.
+                // firestore.rules also requires a verified email.
+                VerifyEmailView()
             } else if authService.isSignedIn {
                 MainTabView()
             } else {

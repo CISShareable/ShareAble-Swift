@@ -491,16 +491,6 @@
         }
       }
     },
-    "Phone" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "電話"
-          }
-        }
-      }
-    },
     "Photo" : {
       "localizations" : {
         "zh-Hant" : {
@@ -731,26 +721,6 @@
         }
       }
     },
-    "This item is already rated by you: %lld" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "您已為此物品評分：%lld"
-          }
-        }
-      }
-    },
-    "This item is already rated: %.1f" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此物品已有評分：%.1f"
-          }
-        }
-      }
-    },
     "This item is closed!" : {
       "localizations" : {
         "zh-Hant" : {
@@ -797,22 +767,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上傳物品"
-          }
-        }
-      }
-    },
-    "Uploaded on %@ by %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Uploaded on %1$@ by %2$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "由 %2$@ 上傳於 %1$@"
           }
         }
       }
@@ -883,6 +837,486 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的資訊"
+          }
+        }
+      }
+    },
+    "%lld stars" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 顆星"
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
+          }
+        }
+      }
+    },
+    "Books" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書籍"
+          }
+        }
+      }
+    },
+    "Clothing" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "衣物"
+          }
+        }
+      }
+    },
+    "Couldn't process that image. Please try a different photo." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法處理此圖片，請嘗試其他相片。"
+          }
+        }
+      }
+    },
+    "Educational" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教育用品"
+          }
+        }
+      }
+    },
+    "Electronics" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子產品"
+          }
+        }
+      }
+    },
+    "Failed to send password reset email: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法傳送重設密碼電子郵件：%@"
+          }
+        }
+      }
+    },
+    "Food" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食物"
+          }
+        }
+      }
+    },
+    "For Children" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兒童用品"
+          }
+        }
+      }
+    },
+    "Furniture" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家具"
+          }
+        }
+      }
+    },
+    "Household Items" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家居用品"
+          }
+        }
+      }
+    },
+    "I've verified" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我已完成驗證"
+          }
+        }
+      }
+    },
+    "Incorrect email!" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子郵件不正確！"
+          }
+        }
+      }
+    },
+    "Invalid email format. Please use a valid CIS email." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子郵件格式無效，請使用有效的 CIS 電子郵件。"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言"
+          }
+        }
+      }
+    },
+    "No image uploaded." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未上傳圖片。"
+          }
+        }
+      }
+    },
+    "Only the person who received this item can rate it, after it has been closed." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有收到此物品的人才可在物品結案後評分。"
+          }
+        }
+      }
+    },
+    "Others" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他"
+          }
+        }
+      }
+    },
+    "Password reset email sent!" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已傳送重設密碼電子郵件！"
+          }
+        }
+      }
+    },
+    "People" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用戶"
+          }
+        }
+      }
+    },
+    "Please choose a rating from 1 to 5 stars." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇 1 至 5 顆星的評分。"
+          }
+        }
+      }
+    },
+    "Please give your item a name." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請為您的物品命名。"
+          }
+        }
+      }
+    },
+    "Please use a CIS affiliated email to register an account." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請使用 CIS 相關的電子郵件註冊帳戶。"
+          }
+        }
+      }
+    },
+    "Privacy Policy" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權政策"
+          }
+        }
+      }
+    },
+    "Send verification email" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送驗證電子郵件"
+          }
+        }
+      }
+    },
+    "Sorry, this item has already been reserved or closed." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抱歉，此物品已被預約或已結案。"
+          }
+        }
+      }
+    },
+    "Sports Equipment" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運動器材"
+          }
+        }
+      }
+    },
+    "Stationery" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文具"
+          }
+        }
+      }
+    },
+    "Submit rating" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送出評分"
+          }
+        }
+      }
+    },
+    "This item has already been rated." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此物品已被評分。"
+          }
+        }
+      }
+    },
+    "This item has already been reserved." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此物品已被預約。"
+          }
+        }
+      }
+    },
+    "This item was rated %.1f / 5" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此物品獲評 %.1f / 5 分"
+          }
+        }
+      }
+    },
+    "To keep ShareAble limited to the CIS community, please confirm that %@ is your address. Tap “Send verification email”, open the link in that email, then come back and tap “I've verified”." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為確保 ShareAble 只供 CIS 社群使用，請確認 %@ 是您的電子郵件地址。點按「傳送驗證電子郵件」，開啟該電子郵件中的連結，然後返回此處並點按「我已完成驗證」。"
+          }
+        }
+      }
+    },
+    "Toys" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "玩具"
+          }
+        }
+      }
+    },
+    "Up to Year %lld" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高 %lld 年級"
+          }
+        }
+      }
+    },
+    "Uploaded on %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上傳日期：%@"
+          }
+        }
+      }
+    },
+    "Verification email sent." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已傳送驗證電子郵件。"
+          }
+        }
+      }
+    },
+    "Verify your email" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驗證您的電子郵件"
+          }
+        }
+      }
+    },
+    "Year %lld+" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 年級或以上"
+          }
+        }
+      }
+    },
+    "Year %lld–%lld" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld 年級"
+          }
+        }
+      }
+    },
+    "You can change this later in Settings." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您之後可在「設定」中更改。"
+          }
+        }
+      }
+    },
+    "You have reserved this item." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您已預約此物品。"
+          }
+        }
+      }
+    },
+    "You must be logged in to do that." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您必須登入才能執行此操作。"
+          }
+        }
+      }
+    },
+    "You must be logged in to upload an item." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您必須登入才能上傳物品。"
+          }
+        }
+      }
+    },
+    "You rated this item %lld / 5" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您給此物品評了 %lld / 5 分"
+          }
+        }
+      }
+    },
+    "Your email isn't verified yet. Check your inbox (and junk folder)." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的電子郵件尚未驗證。請檢查收件匣（及垃圾郵件資料夾）。"
+          }
+        }
+      }
+    },
+    "someone" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "某人"
           }
         }
       }

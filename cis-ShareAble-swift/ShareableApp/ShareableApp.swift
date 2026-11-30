@@ -15,10 +15,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 struct ShareableApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var authService = AuthService.shared
+    @StateObject private var languageManager = LanguageManager.shared
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(authService)
+                .environmentObject(languageManager)
+                .environment(\.locale, languageManager.language.locale)
+                // Rebuild the view tree when the language changes so every
+                // already-rendered string is re-resolved.
+                .id(languageManager.language)
                 .tint(.brandGreen)
         }
     }
