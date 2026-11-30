@@ -28,6 +28,14 @@ firebase deploy --only firestore:rules,storage
 - **The legacy web app (`[legacy] cis3`) is incompatible with the new rules** (it writes unrestricted fields and rating aggregates). Retire it.
 - Items 8–12 below (App Check, query efficiency/rate limits, reporting, password policy, denormalized usernames — the last is now checked by the rules on create/reserve).
 
+
+### Testing the rules locally (no live data touched)
+1. `firebase emulators:start` in this folder (needs Java). For uploads to work in the emulator, temporarily change the URL prefix in `isTrustedImageUrl` (firestore.rules) to `^http://127[.]0[.]0[.]1:9199/v0/b/...`; don't deploy that copy.
+2. Run the app from Xcode with the environment variable `USE_FIREBASE_EMULATOR=1` (Scheme › Run › Arguments). Debug builds only.
+3. Verification emails appear at `http://127.0.0.1:9099/emulator/v1/projects/shareable-37f85/oobCodes`; open the link to verify.
+
+Tested 2026-11-30 with two accounts (English + 繁體中文): sign-up, verification, login/logout, upload, reserve, cancel, close, rate, profiles, search and all settings pages, plus 38 direct-API rule checks: 34 abuse attempts (all blocked) and 4 legitimate actions (all allowed).
+
 ---
 
 ## Original review

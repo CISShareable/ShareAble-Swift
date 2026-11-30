@@ -150,6 +150,12 @@ service cloud.firestore {
         && request.resource.data.rating >= 1
         && request.resource.data.rating <= 5;
 
+      // Owner updates the copied username after renaming their profile.
+      allow update: if verified()
+        && resource.data.userId == request.auth.uid
+        && changedKeys().hasOnly(['username'])
+        && request.resource.data.username == myProfile().username;
+
       allow delete: if verified() && resource.data.userId == request.auth.uid;
     }
 

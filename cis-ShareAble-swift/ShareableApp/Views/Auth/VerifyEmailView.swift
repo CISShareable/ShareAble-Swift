@@ -53,11 +53,15 @@ struct VerifyEmailView: View {
             .font(.footnote)
         }
         .padding()
-        .onAppear {
-            if authService.justSentVerificationEmail {
-                isError = false
-                message = String(appLocalized: "Verification email sent.")
-            }
+        .onAppear { showSentConfirmationIfNeeded() }
+        // Sign-up sends the email just after this screen first appears.
+        .onChange(of: authService.justSentVerificationEmail) { _, _ in showSentConfirmationIfNeeded() }
+    }
+
+    private func showSentConfirmationIfNeeded() {
+        if authService.justSentVerificationEmail {
+            isError = false
+            message = String(appLocalized: "Verification email sent.")
         }
     }
 

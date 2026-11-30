@@ -48,7 +48,8 @@ struct AppUser: Codable, Identifiable {
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encodeIfPresent(id, forKey: .id)
+        // `id` is the document ID, not a field. Encoding it would add an
+        // "id" field, which firestore.rules rejects on create.
         try container.encode(username, forKey: .username)
         try container.encode(userId, forKey: .userId)
         try container.encodeIfPresent(yearLevel, forKey: .yearLevel)
