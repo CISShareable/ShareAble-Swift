@@ -21,7 +21,7 @@ struct AboutUsView: View {
                     Shareable 提供一個易於使用的平台，讓您能夠發現、連結並與擁有相同興趣或互補技能的人互動。以下是運作方式：
 
                     1. Create an Account: Sign up for a Shareable account and create your profile. Tell us about your interests, skills, and what you're looking to share or learn.
-                    建立帳號：註冊 Shareable 帳號並建立您的個人檔案。告訴我們您的興趣、技能，以及您希望分享或學習的內容。
+                    建立帳戶：註冊 Shareable 帳戶並建立您的個人檔案。告訴我們您的興趣、技能，以及您希望分享或學習的內容。
 
                     2. Connect with Others: Explore the Shareable community and connect with individuals who share your passions or can offer valuable insights and resources.
                     與他人連結：探索 Shareable 社群，並與擁有相同熱情或能提供寶貴見解與資源的人建立聯繫。
