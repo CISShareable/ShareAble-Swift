@@ -21,12 +21,15 @@ struct ProductInfoView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 AsyncImage(url: ImageURLPolicy.trustedURL(viewModel.item.itemImageUrl)) { image in
-                    image.resizable().aspectRatio(contentMode: .fit)
+                    image.resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
                 } placeholder: {
-                    Color.gray.opacity(0.2)
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.gray.opacity(0.2))
+                        .aspectRatio(1, contentMode: .fit)
                 }
-                .frame(height: 240)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .frame(maxWidth: .infinity, maxHeight: 300)
 
                 Text(viewModel.item.name)
                     .font(.headline)
