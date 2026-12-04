@@ -1330,6 +1330,436 @@
           }
         }
       }
+    },
+    "Account" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳戶"
+          }
+        }
+      }
+    },
+    "All items you have listed, and their photos" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您刊登的所有物品及其相片"
+          }
+        }
+      }
+    },
+    "Any reservations you haven't received yet" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何您尚未收到的預約"
+          }
+        }
+      }
+    },
+    "Block" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封鎖"
+          }
+        }
+      }
+    },
+    "Block %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封鎖 %@"
+          }
+        }
+      }
+    },
+    "Block %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封鎖 %@？"
+          }
+        }
+      }
+    },
+    "Block user" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封鎖使用者"
+          }
+        }
+      }
+    },
+    "Blocked users" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已封鎖的使用者"
+          }
+        }
+      }
+    },
+    "Blocked users' listings and profiles are hidden from you." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您將看不到已封鎖使用者的刊登物品及個人檔案。"
+          }
+        }
+      }
+    },
+    "Confirm with your password" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入密碼確認"
+          }
+        }
+      }
+    },
+    "Delete account" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除帳戶"
+          }
+        }
+      }
+    },
+    "Delete listing" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除刊登"
+          }
+        }
+      }
+    },
+    "Delete my account" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除我的帳戶"
+          }
+        }
+      }
+    },
+    "Delete this listing?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除此刊登？"
+          }
+        }
+      }
+    },
+    "Delete your account permanently?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久刪除您的帳戶？"
+          }
+        }
+      }
+    },
+    "Details (optional)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳情（選填）"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "Harassment or bullying" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "騷擾或欺凌"
+          }
+        }
+      }
+    },
+    "I agree to the Terms & Conditions. There is no tolerance for objectionable content or abusive users." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我同意條款與細則。本平台對不良內容及濫用行為的使用者採取零容忍政策。"
+          }
+        }
+      }
+    },
+    "Inappropriate or offensive" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不當或冒犯性內容"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
+          }
+        }
+      }
+    },
+    "Ratings you gave stay on the items you received, without your name. This can't be undone." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您給予的評分會保留在您收到的物品上，但不會顯示您的名稱。此操作無法復原。"
+          }
+        }
+      }
+    },
+    "Reason" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原因"
+          }
+        }
+      }
+    },
+    "Report listing" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "舉報刊登"
+          }
+        }
+      }
+    },
+    "Report user" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "舉報使用者"
+          }
+        }
+      }
+    },
+    "Reports are sent to the ShareAble team at CIS and reviewed within 24 hours. The person you report isn't told who reported them." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "舉報會傳送給 CIS 的 ShareAble 團隊，並於 24 小時內處理。被舉報者不會得知舉報人的身分。"
+          }
+        }
+      }
+    },
+    "Send" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送出"
+          }
+        }
+      }
+    },
+    "Something else" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他原因"
+          }
+        }
+      }
+    },
+    "Spam or scam" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "垃圾訊息或詐騙"
+          }
+        }
+      }
+    },
+    "Thanks for reporting" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感謝您的舉報"
+          }
+        }
+      }
+    },
+    "That password is incorrect." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密碼不正確。"
+          }
+        }
+      }
+    },
+    "Their listings and profile are hidden from you." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您將看不到其刊登物品及個人檔案。"
+          }
+        }
+      }
+    },
+    "This can't be undone." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此操作無法復原。"
+          }
+        }
+      }
+    },
+    "This permanently deletes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此操作將永久刪除"
+          }
+        }
+      }
+    },
+    "This removes it for everyone, including anyone who has reserved it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此刊登將對所有人移除，包括已預約的使用者。"
+          }
+        }
+      }
+    },
+    "Unblock" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除封鎖"
+          }
+        }
+      }
+    },
+    "Unsafe or prohibited item" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不安全或禁止的物品"
+          }
+        }
+      }
+    },
+    "You blocked this user" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您已封鎖此使用者"
+          }
+        }
+      }
+    },
+    "You can also block this user so you no longer see their listings." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您亦可封鎖此使用者，以後不再看到其刊登物品。"
+          }
+        }
+      }
+    },
+    "You haven't blocked anyone." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您尚未封鎖任何人。"
+          }
+        }
+      }
+    },
+    "You won't see their listings or profile. You can unblock them in Settings." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您將看不到其刊登物品或個人檔案。您可在「設定」中解除封鎖。"
+          }
+        }
+      }
+    },
+    "Your list of blocked users" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的封鎖名單"
+          }
+        }
+      }
+    },
+    "Your profile, username and profile photo" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的個人檔案、使用者名稱及頭像"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

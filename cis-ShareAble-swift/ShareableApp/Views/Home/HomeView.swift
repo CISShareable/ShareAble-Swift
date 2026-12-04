@@ -45,7 +45,7 @@ final class HomeViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            items = try await ItemService.shared.fetchAllItems()
+            items = try await ItemService.shared.fetchFeedItems()
         } catch {
             print("Error loading items: \(error)")
         }

@@ -1,4 +1,5 @@
 import SwiftUI
+import FirebaseAuth
 
 /// Replaces another_profile.html + another_profile.js — a read-only view of
 /// someone else's profile, their listings, and their completed reservations.
@@ -9,11 +10,27 @@ struct AnotherProfileView: View {
     @State private var listings: [DonationItem] = []
     @State private var reservations: [DonationItem] = []
     @State private var isLoading = true
+    @State private var showReport = false
+    @State private var confirmBlock = false
+    @ObservedObject private var safety = SafetyService.shared
+
+    private var isBlocked: Bool { safety.isBlocked(userId) }
 
     var body: some View {
         Group {
             if isLoading {
                 ProgressView()
+            } else if isBlocked {
+                ContentUnavailableView {
+                    Label("You blocked this user", systemImage: "hand.raised")
+                } description: {
+                    Text("Their listings and profile are hidden from you.")
+                } actions: {
+                    Button("Unblock") {
+                        Task { try? await safety.unblock(userId: userId); await load() }
+                    }
+                    .buttonStyle(.bordered)
+                }
             } else if let user {
                 List {
                     Section {
@@ -83,6 +100,33 @@ struct AnotherProfileView: View {
         }
         .navigationTitle(user?.username ?? String(appLocalized: "Profile"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if userId != AuthService.shared.currentUser?.uid, !isBlocked, user != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Report user", systemImage: "exclamationmark.bubble") {
+                            showReport = true
+                        }
+                        Button("Block user", systemImage: "hand.raised", role: .destructive) {
+                            confirmBlock = true
+                        }
+                    } label: {
+                        Label("More", systemImage: "ellipsis")
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showReport) {
+            ReportSheet(target: .user(id: userId), username: user?.username ?? "")
+        }
+        .confirmationDialog("Block \(user?.username ?? "")?", isPresented: $confirmBlock, titleVisibility: .visible) {
+            Button("Block", role: .destructive) {
+                Task { try? await safety.block(userId: userId, username: user?.username ?? "") }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You won't see their listings or profile. You can unblock them in Settings.")
+        }
         .task { await load() }
     }
 

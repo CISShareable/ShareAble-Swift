@@ -4,7 +4,7 @@ struct TermsConditionsView: View {
     var body: some View {
         LegalDocumentView(
             title: "Terms & Conditions",
-            lastUpdated: "May 26, 2024",
+            lastUpdated: "December 4, 2026 / 2026年12月4日",
             sections: [
                 LegalSection(
                     heading: nil,
@@ -18,8 +18,8 @@ struct TermsConditionsView: View {
                     heading: "2. Use of the App / 2. 應用程式使用",
                     body: """
                     2.1 Eligibility / 2.1 資格
-                    You must be at least 18 years old or the legal age of majority in your jurisdiction to use the App. You represent and warrant that you have the legal right and capacity to enter into these Terms.
-                    您必須年滿 18 歲或在您管轄區域內達到法定成年年齡，方可使用本應用程式。您聲明並保證您具有法律權利及能力簽訂本條款。
+                    The App is for current students and staff of the Chinese International School (CIS), and requires a verified CIS email address. If you are under 18, you should use the App with the knowledge of your parent or guardian.
+                    本應用程式供漢基國際學校（CIS）的在讀學生及教職員使用，並須使用經驗證的 CIS 電子郵件地址。如您未滿 18 歲，應在家長或監護人知悉的情況下使用本應用程式。
 
                     2.2 Account Creation / 2.2 帳戶建立
                     To use certain features of the App, you may be required to create an account. You agree to provide accurate and complete information during the registration process. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account.
@@ -47,11 +47,24 @@ struct TermsConditionsView: View {
                     """
                 ),
                 LegalSection(
-                    heading: "4. Transactions and Listings / 4. 交易與刊登",
+                    heading: "Community Standards / 社群守則",
                     body: """
-                    4.1 Transaction Responsibility / 4.1 交易責任
-                    Shareable provides a platform for users to list, buy, and sell items. The Company is not a party to any transaction between users and bears no responsibility for the quality, safety, or legality of the listed items. Users are solely responsible for their interactions and transactions with other users.
-                    Shareable 提供平台供使用者刊登、購買及出售物品。本公司並非使用者之間任何交易的當事人，對所刊登物品的品質、安全性或合法性不負任何責任。使用者須對其與其他使用者的互動及交易負全責。
+                    There is no tolerance for objectionable content or abusive users on Shareable. Do not post anything offensive, sexual, violent, hateful, bullying, or that shares anyone's personal contact details.
+                    Shareable 對不良內容及濫用行為的使用者採取零容忍政策。請勿發布任何冒犯性、色情、暴力、仇恨、欺凌內容，或任何人的個人聯絡資料。
+
+                    You can report any listing or user from the ••• menu, and block users so you no longer see their content. Reports are reviewed by the ShareAble team at CIS within 24 hours. Content that breaks these rules is removed, and users who post it may have their accounts suspended or deleted.
+                    您可從「•••」選單舉報任何刊登物品或使用者，並可封鎖使用者，以後不再看到其內容。CIS 的 ShareAble 團隊會在 24 小時內處理舉報。違反守則的內容將被移除，發布者的帳戶可能被暫停或刪除。
+
+                    To report a concern directly, email shareable@cis.edu.hk.
+                    如需直接反映問題，請電郵至 shareable@cis.edu.hk。
+                    """
+                ),
+                LegalSection(
+                    heading: "4. Listings / 4. 刊登",
+                    body: """
+                    4.1 Donations / 4.1 捐贈
+                    Shareable is a platform for giving away items for free within the CIS community. Items must not be sold, and no money may be requested. CIS is not a party to any exchange between users and is not responsible for the quality or safety of listed items. Please arrange handovers at school.
+                    Shareable 是供 CIS 社群免費贈送物品的平台。物品不得出售，亦不得要求任何金錢。CIS 並非使用者之間任何交收的一方，對所刊登物品的品質或安全不負責任。請在學校內安排交收物品。
 
                     4.2 Item Listings / 4.2 物品刊登
                     When listing items on the App, users must provide accurate and truthful information about the items. Users agree not to list prohibited items, such as illegal or counterfeit goods, hazardous materials, or items that infringe upon third-party rights.

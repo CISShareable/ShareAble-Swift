@@ -24,8 +24,18 @@ struct SettingsView: View {
                 NavigationLink("Terms & Conditions") {
                     TermsConditionsView()
                 }
-                Button("Log out", role: .destructive) {
-                    try? authService.signOut()
+                Section("Account") {
+                    NavigationLink("Blocked users") {
+                        BlockedUsersView()
+                    }
+                    Button("Log out", role: .destructive) {
+                        try? authService.signOut()
+                    }
+                    NavigationLink {
+                        DeleteAccountView()
+                    } label: {
+                        Text("Delete account").foregroundStyle(.red)
+                    }
                 }
             }
             .navigationTitle("Settings")
