@@ -5,7 +5,13 @@ import FirebaseAuth
 /// Replaces product_info.html + product_info.js.
 struct ProductInfoView: View {
     @EnvironmentObject var authService: AuthService
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel: ProductInfoViewModel
+    @State private var showReport = false
+    @State private var confirmDelete = false
+    @State private var confirmBlock = false
+
+    private var isOwner: Bool { viewModel.item.userId == authService.currentUser?.uid }
 
     init(item: DonationItem) {
         _viewModel = StateObject(wrappedValue: ProductInfoViewModel(item: item))
@@ -64,6 +70,54 @@ struct ProductInfoView: View {
         }
         .navigationTitle("Item")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if isOwner {
+                        Button("Delete listing", systemImage: "trash", role: .destructive) {
+                            confirmDelete = true
+                        }
+                    } else {
+                        Button("Report listing", systemImage: "exclamationmark.bubble") {
+                            showReport = true
+                        }
+                        Button("Block \(viewModel.item.username)", systemImage: "hand.raised") {
+                            confirmBlock = true
+                        }
+                    }
+                } label: {
+                    Label("More", systemImage: "ellipsis")
+                }
+            }
+        }
+        .sheet(isPresented: $showReport) {
+            if let id = viewModel.item.id {
+                ReportSheet(target: .item(id: id, ownerId: viewModel.item.userId),
+                            username: viewModel.item.username)
+            }
+        }
+        .confirmationDialog("Delete this listing?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete listing", role: .destructive) {
+                Task {
+                    if await viewModel.deleteItem() { dismiss() }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This removes it for everyone, including anyone who has reserved it.")
+        }
+        .confirmationDialog("Block \(viewModel.item.username)?", isPresented: $confirmBlock, titleVisibility: .visible) {
+            Button("Block", role: .destructive) {
+                Task {
+                    try? await SafetyService.shared.block(userId: viewModel.item.userId,
+                                                          username: viewModel.item.username)
+                    dismiss()
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You won't see their listings or profile. You can unblock them in Settings.")
+        }
         .task { await viewModel.refresh() }
         .refreshable { await viewModel.refresh() }
     }
@@ -212,6 +266,20 @@ final class ProductInfoViewModel: ObservableObject {
 
     func cancelReservation() async {
         await perform { try await ItemService.shared.cancelReservation(itemId: $0) }
+    }
+
+    /// Returns true if the listing was deleted.
+    func deleteItem() async -> Bool {
+        errorMessage = nil
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await ItemService.shared.deleteItem(item)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
     }
 
     func closeItem() async {

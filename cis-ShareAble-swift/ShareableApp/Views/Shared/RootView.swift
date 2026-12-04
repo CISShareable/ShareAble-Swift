@@ -30,32 +30,34 @@ struct MainTabView: View {
     @EnvironmentObject var authService: AuthService
 
     var body: some View {
-        TabView {
-            HomeView()
-                .tabItem { Label("Home", systemImage: "house") }
-
-            SearchView()
-                .tabItem { Label("Search", systemImage: "magnifyingglass") }
-
-            UploadView()
-                .tabItem { Label("Upload", systemImage: "plus.square") }
-
-            ProfileView()
-                .tabItem { Label("Profile", systemImage: "person") }
-
-            SettingsView()
-                .tabItem { Label("Settings", systemImage: "gearshape") }
-        }
-        // If the profile document failed to load (bad Firestore data, a
-        // permissions issue, etc), surface it here instead of leaving people
-        // stuck with "you must be logged in" everywhere with no explanation.
-        .safeAreaInset(edge: .top, spacing: 0) {
+        // The banner sits *above* the TabView in a VStack so it pushes the
+        // screens down instead of covering their titles. (An overlay or a
+        // safeAreaInset on the TabView doesn't reach the navigation bars.)
+        // It appears when the profile failed to load, instead of leaving
+        // people stuck with "you must be logged in" everywhere.
+        VStack(spacing: 0) {
             if let error = authService.profileLoadError, authService.currentUserProfile == nil {
                 ProfileLoadErrorBanner(message: error) {
                     if let uid = authService.currentUser?.uid {
                         Task { await authService.fetchProfile(uid: uid) }
                     }
                 }
+            }
+            TabView {
+                HomeView()
+                    .tabItem { Label("Home", systemImage: "house") }
+
+                SearchView()
+                    .tabItem { Label("Search", systemImage: "magnifyingglass") }
+
+                UploadView()
+                    .tabItem { Label("Upload", systemImage: "plus.square") }
+
+                ProfileView()
+                    .tabItem { Label("Profile", systemImage: "person") }
+
+                SettingsView()
+                    .tabItem { Label("Settings", systemImage: "gearshape") }
             }
         }
     }

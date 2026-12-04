@@ -17,6 +17,13 @@ final class ItemService: ObservableObject {
         return snapshot.documents.compactMap { try? $0.data(as: DonationItem.self) }
     }
 
+    /// Feed/search version of fetchAllItems: hides listings from users the
+    /// signed-in user has blocked (SafetyService).
+    func fetchFeedItems() async throws -> [DonationItem] {
+        let blocked = SafetyService.shared.blockedIds
+        return try await fetchAllItems().filter { !blocked.contains($0.userId) }
+    }
+
     /// product_info.js: single item by ID.
     func fetchItem(id: String) async throws -> DonationItem? {
         let doc = try await db.collection("items").document(id).getDocument()
@@ -35,7 +42,7 @@ final class ItemService: ObservableObject {
     /// a free-text query. Mirrors the `searchValue` branch in result.js exactly
     /// (case-insensitive substring match against name and category).
     func searchItems(byNameOrCategory query: String) async throws -> [DonationItem] {
-        let all = try await fetchAllItems()
+        let all = try await fetchFeedItems()
         let lowered = query.lowercased()
         return all.filter { item in
             !item.closed &&
@@ -47,7 +54,7 @@ final class ItemService: ObservableObject {
     /// result.js: filters open items by an exact category tap (Books, Clothing, etc).
     /// Mirrors the `filterValue` branch in result.js.
     func fetchItems(inCategory category: String) async throws -> [DonationItem] {
-        let all = try await fetchAllItems()
+        let all = try await fetchFeedItems()
         let lowered = category.lowercased()
         return all.filter { !$0.closed && $0.category.lowercased().contains(lowered) }
     }
@@ -71,7 +78,7 @@ final class ItemService: ObservableObject {
         /// DonationItem.matchesYearLevel — items with no suggested range set are
         /// treated as suitable for any year level, so they still show up here.
         func fetchItems(forYearLevel year: Int) async throws -> [DonationItem] {
-            let all = try await fetchAllItems()
+            let all = try await fetchFeedItems()
             return all.filter { !$0.closed && $0.matchesYearLevel(year) }
         }
 
@@ -84,7 +91,10 @@ final class ItemService: ObservableObject {
     /// result.js "Users" category: browse all user profiles instead of items.
     func fetchAllUsers() async throws -> [AppUser] {
         let snapshot = try await db.collection("users").getDocuments()
-        return snapshot.documents.compactMap { try? $0.data(as: AppUser.self) }
+        let blocked = SafetyService.shared.blockedIds
+        return snapshot.documents
+            .compactMap { try? $0.data(as: AppUser.self) }
+            .filter { !blocked.contains($0.id ?? $0.userId) }
     }
 
     // MARK: - Write
@@ -92,7 +102,17 @@ final class ItemService: ObservableObject {
     /// upload.js: create a new donation item. Caller uploads the image first
     /// via StorageService, then passes the resulting URL in here.
     func createItem(_ item: DonationItem) async throws {
-        _ = try db.collection("items").addDocument(from: item)
+        // Awaited, so a rejected write surfaces as an error instead of the
+        // UI reporting "Item uploaded!" for an item that was never saved.
+        _ = try await db.collection("items").addDocument(data: Firestore.Encoder().encode(item))
+    }
+
+    /// Owner removes their own listing (and its photo, if it lives in their
+    /// own Storage folder). firestore.rules only allows the owner to delete.
+    func deleteItem(_ item: DonationItem) async throws {
+        guard let id = item.id else { return }
+        try await db.collection("items").document(id).delete()
+        await StorageService.shared.deleteOwnImage(urlString: item.itemImageUrl, uid: item.userId)
     }
 
     // MARK: - State transitions (product_info.js button logic)

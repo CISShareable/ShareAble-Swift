@@ -71,6 +71,7 @@ final class AuthService: ObservableObject {
             let profile = try snapshot.data(as: AppUser.self)
             currentUserProfile = profile
             profileLoadError = nil
+            await SafetyService.shared.loadBlocked(for: uid)
             if profile.hasLegacyContactFields {
                 await removeLegacyContactFields(uid: uid)
             }
@@ -222,6 +223,7 @@ final class AuthService: ObservableObject {
 
     func signOut() throws {
         try Auth.auth().signOut()
+        SafetyService.shared.clear()
     }
 
     func sendPasswordReset(email: String) async throws {
@@ -266,4 +268,75 @@ final class AuthService: ObservableObject {
         }
         await fetchProfile(uid: uid)
     }
+
+    // MARK: - Delete account
+    // Required by App Store Review Guideline 5.1.1(v): apps that let people
+    // create an account must let them delete it from inside the app.
+
+    enum DeleteAccountError: LocalizedError {
+        case wrongPassword
+        var errorDescription: String? {
+            String(appLocalized: "That password is incorrect.")
+        }
+    }
+
+    /// Permanently deletes the signed-in user's account and data:
+    /// their listings (and photos), any open reservations they hold, their
+    /// block list, profile photo and profile, then the sign-in account.
+    ///
+    /// The password is re-checked first: Firebase requires a recent sign-in
+    /// to delete an account, and it confirms the person really means it.
+    /// Data is removed before the Auth account because once that is gone the
+    /// security rules no longer let the client touch any of it.
+    func deleteAccount(password: String) async throws {
+        guard let user = Auth.auth().currentUser, let email = user.email else {
+            throw AuthFlowError.notSignedIn
+        }
+        do {
+            let credential = EmailAuthProvider.credential(withEmail: email, password: password)
+            try await user.reauthenticate(with: credential)
+        } catch {
+            let code = AuthErrorCode(rawValue: (error as NSError).code)
+            if code == .wrongPassword || code == .invalidCredential {
+                throw DeleteAccountError.wrongPassword
+            }
+            throw error
+        }
+
+        let uid = user.uid
+        let items = db.collection("items")
+
+        // 1. Own listings and their photos.
+        for doc in try await items.whereField("userId", isEqualTo: uid).getDocuments().documents {
+            let imageUrl = doc.data()["itemImageUrl"] as? String ?? ""
+            try await doc.reference.delete()
+            await StorageService.shared.deleteOwnImage(urlString: imageUrl, uid: uid)
+        }
+
+        // 2. Release items this user has reserved but not yet received.
+        for doc in try await items.whereField("reserved", isEqualTo: uid).getDocuments().documents
+        where (doc.data()["closed"] as? Bool) != true {
+            try await doc.reference.updateData([
+                "reserved": FieldValue.delete(),
+                "reservedName": FieldValue.delete(),
+            ])
+        }
+
+        // 3. Block list, profile photo, profile.
+        let profileRef = db.collection("users").document(uid)
+        for doc in try await profileRef.collection("blocked").getDocuments().documents {
+            try await doc.reference.delete()
+        }
+        if let photo = currentUserProfile?.profileImageUrl {
+            await StorageService.shared.deleteOwnImage(urlString: photo, uid: uid)
+        }
+        try await profileRef.delete()
+
+        // 4. The sign-in account. This also signs the user out, which
+        //    returns the app to the login screen via the auth listener.
+        try await user.delete()
+        SafetyService.shared.clear()
+        currentUserProfile = nil
+    }
 }
+

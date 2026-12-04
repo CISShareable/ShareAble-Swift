@@ -38,6 +38,25 @@ Tested 2026-11-30 with two accounts (English + 繁體中文): sign-up, verificat
 
 ---
 
+## Handling reports (App Store Guideline 1.2)
+
+Users can report a listing or a user from the ••• menu, and block users.
+Reports land in the Firestore `reports` collection (clients can create them
+but never read, edit or delete them). Apple expects action within 24 hours.
+
+- Check `reports` in the Firebase console at least once a day; filter
+  `status == "open"`. Notifications: consider a Cloud Function or a
+  scheduled export that emails shareable@cis.edu.hk.
+- For each report, look at `targetType` / `targetId` (item or user) and
+  `targetUserId` (the owner).
+- If it breaks the Community Standards: delete the listing in `items`
+  (and its photo in Storage), and for repeat or serious cases disable the
+  user in Firebase Console › Authentication (Disable account). Tell the
+  school if it involves safety or bullying.
+- Set the report's `status` to `"resolved"` (or `"dismissed"`) in the
+  console and add a `resolution` note.
+- Reporters' identities are never shown to the reported user.
+
 ## Original review
 
 Review date: 2026-11-30. Scope: the Swift app in this repo, plus `firestore.rules` from the legacy `[legacy] cis3` project. The Firestore and Storage rules that are actually deployed were **not** visible, so check the Firebase console against everything below.

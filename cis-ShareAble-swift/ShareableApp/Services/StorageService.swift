@@ -45,13 +45,20 @@ final class StorageService {
     /// Best-effort delete of a replaced profile photo. Only touches files in
     /// this user's own `profile/{uid}/` folder in our bucket.
     func deleteOwnProfileImage(urlString: String, uid: String) async {
+        await deleteOwnImage(urlString: urlString, uid: uid)
+    }
+
+    /// Best-effort delete of one of the user's own uploads (items/{uid}/… or
+    /// profile/{uid}/…). Anything else, including legacy flat paths, is left
+    /// alone — storage.rules wouldn't allow it anyway.
+    func deleteOwnImage(urlString: String, uid: String) async {
         guard ImageURLPolicy.isTrusted(urlString) else { return }
         let ref = storage.reference(forURL: urlString)
-        guard ref.fullPath.hasPrefix("profile/\(uid)/") else { return }
+        guard ref.fullPath.hasPrefix("profile/\(uid)/") || ref.fullPath.hasPrefix("items/\(uid)/") else { return }
         do {
             try await ref.delete()
         } catch {
-            print("Couldn't delete old profile photo: \(error)")
+            print("Couldn't delete image: \(error)")
         }
     }
 

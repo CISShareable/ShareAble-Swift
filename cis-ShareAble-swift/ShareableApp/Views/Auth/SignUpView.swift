@@ -10,6 +10,7 @@ struct SignUpView: View {
     @State private var password = ""
     @State private var errorMessage: String?
     @State private var isSubmitting = false
+    @State private var agreedToTerms = false
 
     var body: some View {
         Form {
@@ -33,7 +34,10 @@ struct SignUpView: View {
                 NavigationLink("Terms & Conditions") {
                     TermsConditionsView()
                 }
-                .font(.footnote)
+                Toggle(isOn: $agreedToTerms) {
+                    Text("I agree to the Terms & Conditions. There is no tolerance for objectionable content or abusive users.")
+                        .font(.footnote)
+                }
             }
 
             Section {
@@ -46,7 +50,7 @@ struct SignUpView: View {
                         Text("Sign up")
                     }
                 }
-                .disabled(username.isEmpty || email.isEmpty || password.count < 6 || isSubmitting)
+                .disabled(username.isEmpty || email.isEmpty || password.count < 6 || !agreedToTerms || isSubmitting)
             }
         }
         .navigationTitle("Create account")
