@@ -9,7 +9,7 @@ struct PrivacyPolicyView: View {
     var body: some View {
         LegalDocumentView(
             title: "Privacy Policy",
-            lastUpdated: "November 30, 2026 / 2026年11月30日",
+            lastUpdated: "December 4, 2026 / 2026年12月4日",
             sections: [
                 LegalSection(
                     heading: nil,
@@ -18,13 +18,13 @@ struct PrivacyPolicyView: View {
                 LegalSection(
                     heading: "1. Information We Collect / 1. 我們收集的資訊",
                     body: """
-                    1.1 Account information / 1.1 帳號資訊
+                    1.1 Account information / 1.1 帳戶資訊
                     • Your CIS email address and password, used only to sign in. Your password is handled by Google Firebase Authentication; we never see or store it.
                     • A username you choose.
                     • Your year level, worked out from the graduation year in your student email address.
                     • A profile photo, if you choose to add one.
                     • 您的 CIS 電子郵件地址及密碼，只用於登入。密碼由 Google Firebase 驗證服務處理，我們不會看到或儲存您的密碼。
-                    • 您自行選擇的用戶名稱。
+                    • 您自行選擇的使用者名稱。
                     • 您的年級，根據學生電子郵件地址中的畢業年份推算。
                     • 您選擇上傳的個人頭像（如有）。
 
@@ -32,9 +32,11 @@ struct PrivacyPolicyView: View {
                     • Items you list: name, quantity, category, suggested year levels, photo and upload date.
                     • Items you reserve, and whether a donation has been completed.
                     • Ratings (1–5 stars) given after a donation is completed.
+                    • Reports you send about a listing or user (the reason and any details you write), and the list of users you have blocked.
                     • 您刊登的物品：名稱、數量、類別、建議年級、相片及上傳日期。
                     • 您預訂的物品，以及捐贈是否已完成。
                     • 捐贈完成後所給予的評分（1 至 5 顆星）。
+                    • 您就物品或使用者提交的舉報（原因及您填寫的詳情），以及您已封鎖的使用者名單。
 
                     1.3 On your device only / 1.3 只儲存於您的裝置
                     Your language choice (English or 繁體中文) is saved on your device and is not sent to us.
@@ -52,10 +54,12 @@ struct PrivacyPolicyView: View {
                     • When you reserve an item, its owner can see your username.
                     • Your email address is NOT shown to other users. Only you can see it, on your own profile.
                     • People who are not signed in with a verified CIS account cannot see anything in the app.
-                    • 其他已登入的 Shareable 用戶可以看到您的用戶名稱、年級、個人頭像、您刊登的物品、您已完成的捐贈及您的平均評分。
-                    • 當您預訂物品時，物主可以看到您的用戶名稱。
-                    • 您的電子郵件地址不會向其他用戶顯示，只有您本人可在自己的個人檔案中看到。
-                    • 未以經驗證的 CIS 帳號登入的人士，無法查看應用程式內的任何內容。
+                    • Your list of blocked users is visible only to you. Reports are seen only by the Shareable team; the person you report is not told who reported them.
+                    • 其他已登入的 Shareable 使用者可以看到您的使用者名稱、年級、個人頭像、您刊登的物品、您已完成的捐贈及您的平均評分。
+                    • 當您預訂物品時，物主可以看到您的使用者名稱。
+                    • 您的電子郵件地址不會向其他使用者顯示，只有您本人可在自己的個人檔案中看到。
+                    • 未以經驗證的 CIS 帳戶登入的人士，無法查看應用程式內的任何內容。
+                    • 您的封鎖名單只有您本人可以看到。舉報只會由 Shareable 團隊查閱，被舉報的人不會知道舉報者是誰。
                     """
                 ),
                 LegalSection(
@@ -80,9 +84,9 @@ struct PrivacyPolicyView: View {
                     • Images can only be uploaded by signed-in users, are limited in size, and are only loaded from Shareable's own storage.
                     • All data is sent over encrypted (HTTPS) connections.
                     No system is completely secure, but we take reasonable steps to protect your information.
-                    • 只有經驗證 CIS 電子郵件地址的帳號才可使用本應用程式。
+                    • 只有經驗證 CIS 電子郵件地址的帳戶才可使用本應用程式。
                     • 伺服器端的安全規則控制誰可以讀取或更改資料，例如只有物主可以關閉其物品，而只有收到物品的人可以評分一次。
-                    • 只有已登入的用戶可以上傳圖片，圖片大小有限制，且只會從 Shareable 自己的儲存空間載入。
+                    • 只有已登入的使用者可以上傳圖片，圖片大小有限制，且只會從 Shareable 自己的儲存空間載入。
                     • 所有資料均經加密（HTTPS）連線傳送。
                     沒有任何系統是絕對安全的，但我們會採取合理措施保護您的資訊。
                     """
@@ -90,12 +94,16 @@ struct PrivacyPolicyView: View {
                 LegalSection(
                     heading: "6. Keeping and Deleting Your Information / 6. 資訊的保存與刪除",
                     body: """
-                    We keep your account and listings while your account is active. You can change your username and profile photo at any time in the app. To delete your account and the information linked to it, or to get a copy of your information, email shareable@cis.edu.hk from your CIS address. We will respond within 40 days, in line with Hong Kong's Personal Data (Privacy) Ordinance.
-                    在您的帳號有效期間，我們會保留您的帳號及刊登資料。您可隨時在應用程式內更改用戶名稱及個人頭像。如欲刪除帳號及相關資訊，或索取您的資料副本，請以您的 CIS 電子郵件地址發送電郵至 shareable@cis.edu.hk。我們會按照香港《個人資料（私隱）條例》在 40 日內回覆。
+                    We keep your account and listings while your account is active. You can change your username and profile photo, or delete a listing, at any time in the app.
+                    You can delete your account at any time in Settings › Account › Delete account. This immediately and permanently deletes your profile, username and profile photo, all items you have listed and their photos, any reservations you have not yet received, your list of blocked users, and your sign-in account. Ratings you gave stay on the items you received, without your name. Reports you sent are kept so the team can finish reviewing them.
+                    To get a copy of your information, or if you cannot sign in to delete your account, email shareable@cis.edu.hk from your CIS address. We will respond within 40 days, in line with Hong Kong's Personal Data (Privacy) Ordinance.
+                    在您的帳戶有效期間，我們會保留您的帳戶及刊登資料。您可隨時在應用程式內更改使用者名稱及個人頭像，或刪除刊登的物品。
+                    您可隨時在「設定 › 帳戶 › 刪除帳戶」刪除您的帳戶。這會即時並永久刪除您的個人檔案、使用者名稱及個人頭像、您刊登的所有物品及其相片、尚未收到的預約、您的封鎖名單，以及您的登入帳戶。您給予的評分會保留在您收到的物品上，但不會顯示您的名稱。您提交的舉報會被保留，以便團隊完成審閱。
+                    如欲索取您的資料副本，或無法登入以刪除帳戶，請以您的 CIS 電子郵件地址發送電郵至 shareable@cis.edu.hk。我們會按照香港《個人資料（私隱）條例》在 40 日內回覆。
                     """
                 ),
                 LegalSection(
-                    heading: "7. Students / 7. 學生用戶",
+                    heading: "7. Students / 7. 學生使用者",
                     body: """
                     Shareable is intended for members of the CIS community, including students under 18. Please do not include personal contact details (such as phone numbers or home addresses) in item names, descriptions or photos. Arrange handovers at school.
                     Shareable 供 CIS 社群成員使用，包括未滿 18 歲的學生。請勿在物品名稱、描述或相片中加入個人聯絡資料（例如電話號碼或住址）。請在學校內安排交收物品。
