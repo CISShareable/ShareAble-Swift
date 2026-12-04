@@ -38,9 +38,12 @@ service cloud.firestore {
 
     // Only download URLs from this project's own Storage bucket, so a
     // document can't make every viewer load an arbitrary external URL.
+    // The iOS SDK writes the default port explicitly
+    // (https://firebasestorage.googleapis.com:443/v0/b/...), so ":443" is
+    // optional here.
     function isTrustedImageUrl(url) {
       return url is string
-        && url.matches('^https://firebasestorage[.]googleapis[.]com/v0/b/shareable-37f85[.]appspot[.]com/o/.+');
+        && url.matches('^https://firebasestorage[.]googleapis[.]com(:443)?/v0/b/shareable-37f85[.]appspot[.]com/o/.+');
     }
 
     function myProfile() {
